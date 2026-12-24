@@ -49,7 +49,7 @@ def main():
         }
     )
 
-    print("\nSeason 1 / Ep 04 - Level 4 Multi-Agent LangGraph")
+    print("\nSeason 5 / Ep 04 - Level 4 Multi-Agent LangGraph")
     print(result["final_output"])
 
 

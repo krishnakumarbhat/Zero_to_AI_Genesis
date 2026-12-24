@@ -35,7 +35,7 @@ def main():
     preds = knn_predict(X_train, y_train, X_test, k=7)
     acc = accuracy(y_test, preds)
 
-    print("\nSeason 2 / Ep 04 - KNN (NumPy)")
+    print("\nSeason 0 / Ep 04 - KNN (NumPy)")
     print(f"Accuracy: {acc:.4f}")
 
 

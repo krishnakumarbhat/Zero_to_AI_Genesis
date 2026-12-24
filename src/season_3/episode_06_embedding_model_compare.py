@@ -41,7 +41,7 @@ def main():
         "intfloat/e5-small-v2",
     ]
 
-    print("\nSeason 0 / Ep 06 - Embedding Model Comparison")
+    print("\nSeason 3 / Ep 06 - Embedding Model Comparison")
     print(f"Query: {query}\n")
     for model_name in models:
         print(f"Model: {model_name}")

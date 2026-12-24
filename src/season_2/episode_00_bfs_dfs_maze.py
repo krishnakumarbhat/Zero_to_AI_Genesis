@@ -59,7 +59,7 @@ def reconstruct(parent, goal):
 
 
 def main():
-    print("\nSeason 4 / Ep 00 - BFS & DFS Maze")
+    print("\nSeason 2 / Ep 00 - BFS & DFS Maze")
     print("BFS path:", bfs(START, GOAL))
     print("DFS path:", dfs(START, GOAL))
 

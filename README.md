@@ -527,6 +527,30 @@ Zero_to_AI_Genesis/
 
 ---
 
+## ✅ Checked Formulas
+
+The tests compare the NumPy episodes with exact solutions and numerical gradients:
+
+```bash
+pip install numpy pytest
+python -m pytest -q tests
+```
+
+| Episode | Compared with |
+|---------|---------------|
+| Season 6 / Ep 1, value iteration | the value of the shortest path from every field |
+| Season 6 / Ep 6, CQL | the numerical gradient of the penalty |
+| Season 7 / Ep 1, LoRA, DoRA, PiSSA | the base weights before training |
+| Season 7 / Ep 2, PPO with KL fee | the exact optimum, reference policy × exp(reward / β) |
+| Season 7 / Ep 3, KTO and ORPO | values worked out by hand |
+
+The tests found real faults, which are repaired: the KL fee in the RLHF episode was
+always zero, value iteration gave −1.00 instead of 0.95 for the start field, KTO
+ignored the reference model, ORPO used probabilities instead of odds, and the LoRA
+adapter added part of the base weights twice.
+
+---
+
 ## 📖 Key Equations
 
 <details>

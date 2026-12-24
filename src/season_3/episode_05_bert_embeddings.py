@@ -61,7 +61,7 @@ def main():
 
     ranked = sorted(zip(docs, scores), key=lambda x: x[1], reverse=True)[:5]
 
-    print("\nSeason 0 / Ep 05 - BERT Embedding Retrieval")
+    print("\nSeason 3 / Ep 05 - BERT Embedding Retrieval")
     print(f"Embedding model: {model_name}")
     print(f"Query: {query}\n")
     for (doc_id, text), score in ranked:

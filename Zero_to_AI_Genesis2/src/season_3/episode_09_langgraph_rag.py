@@ -65,7 +65,7 @@ def main():
     query = "What is the process for expense reimbursement and approval timing?"
     result = app.invoke({"query": query, "context": "", "answer": ""})
 
-    print("\nSeason 0 / Ep 09 - LlamaIndex + LangGraph RAG")
+    print("\nSeason 3 / Ep 09 - LlamaIndex + LangGraph RAG")
     print(result["answer"])
 
 

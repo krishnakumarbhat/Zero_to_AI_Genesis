@@ -31,7 +31,7 @@ def main():
     preds = predict_linear(X_test, w)
     loss = mse(y_test, preds)
 
-    print("\nSeason 2 / Ep 00 - Linear Regression")
+    print("\nSeason 0 / Ep 00 - Linear Regression")
     print("Learned weights [bias, w1, w2, w3]:", np.round(w, 4))
     print(f"MSE: {loss:.4f}")
 

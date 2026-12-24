@@ -35,7 +35,7 @@ def main():
     sim = cosine_scores(query_vec, doc_vecs)
 
     ranked = sorted(zip(docs, sim), key=lambda x: x[1], reverse=True)[:5]
-    print("\nSeason 0 / Ep 01 - Dense Retrieval")
+    print("\nSeason 3 / Ep 01 - Dense Retrieval")
     print(f"Query: {query}\n")
     for (doc_id, text), score in ranked:
         print(f"sim={score:.4f} | doc={doc_id} | {text[:120]}...")

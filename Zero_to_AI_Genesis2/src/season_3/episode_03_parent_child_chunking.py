@@ -54,7 +54,7 @@ def main():
     ranked_parents = sorted(parent_scores.items(), key=lambda x: x[1], reverse=True)
     parent_lookup = {d["id"]: d for d in docs}
 
-    print("\nSeason 0 / Ep 03 - Parent-Child Chunking")
+    print("\nSeason 3 / Ep 03 - Parent-Child Chunking")
     print(f"Query: {query}\n")
     for parent_id, score in ranked_parents:
         print(f"parent={parent_id} score={score:.4f} title={parent_lookup[parent_id]['title']}")

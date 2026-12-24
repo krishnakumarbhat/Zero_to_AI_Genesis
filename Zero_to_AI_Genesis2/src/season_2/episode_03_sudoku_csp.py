@@ -53,7 +53,7 @@ def main():
         [0, 0, 0, 4, 1, 9, 0, 0, 5],
         [0, 0, 0, 0, 8, 0, 0, 7, 9],
     ]
-    print("\nSeason 4 / Ep 03 - Sudoku CSP")
+    print("\nSeason 2 / Ep 03 - Sudoku CSP")
     if solve(puzzle):
         print_grid(puzzle)
     else:

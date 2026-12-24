@@ -28,7 +28,13 @@ def behavioral_cloning(s, a, epochs=200, lr=0.1):
     return W, b
 
 
-def gail_like_discriminator(expert_sa, agent_sa, epochs=200, lr=0.05):
+def pair_features(s, a):
+    """State, action and their product. Without the product a linear model cannot see which action fits a state."""
+    a = 2.0 * a[:, None] - 1.0
+    return np.hstack([s, a, s * a, np.ones_like(a)])
+
+
+def gail_like_discriminator(expert_sa, agent_sa, epochs=500, lr=0.5):
     x = np.vstack([expert_sa, agent_sa])
     y = np.hstack([np.ones(len(expert_sa)), np.zeros(len(agent_sa))])
     w = np.zeros(x.shape[1])
@@ -46,8 +52,9 @@ def offline_cql_update(Q, dataset, alpha=0.1, gamma=0.95, lr=0.2):
         td_target = r + gamma * np.max(Q[s2])
         td = td_target - Q[s, a]
 
-        lse = np.log(np.sum(np.exp(Q[s])))
-        cql_penalty_grad = np.exp(Q[s]) / np.sum(np.exp(Q[s]))
+        # gradient of logsumexp(Q[s]) - Q[s, a]: lower all actions, but raise the one in the data
+        cql_penalty_grad = softmax_logits(Q[s][None])[0]
+        cql_penalty_grad[a] -= 1.0
 
         Q[s, a] += lr * td
         Q[s] -= lr * alpha * cql_penalty_grad
@@ -63,9 +70,10 @@ def main():
     rng = np.random.default_rng(7)
     s_agent = rng.uniform(-2, 2, size=(300, 2))
     a_agent = rng.integers(0, 2, size=300)
-    expert_sa = np.hstack([s_exp, a_exp[:, None]])
-    agent_sa = np.hstack([s_agent, a_agent[:, None]])
+    expert_sa = pair_features(s_exp, a_exp)
+    agent_sa = pair_features(s_agent, a_agent)
     d_w = gail_like_discriminator(expert_sa, agent_sa)
+    d_acc = (np.mean(expert_sa @ d_w > 0) + np.mean(agent_sa @ d_w <= 0)) / 2
 
     Q = np.zeros((6, 2))
     dataset = [(0, 0, 0.5, 1), (1, 1, 0.1, 2), (2, 0, 0.8, 3), (3, 1, -0.2, 4), (4, 0, 1.0, 5)]
@@ -74,7 +82,7 @@ def main():
 
     print("\nSeason 6 / Ep 06 - Imitation + Offline RL")
     print("Behavioral cloning accuracy:", round(float(bc_acc), 4))
-    print("GAIL-like discriminator weight norm:", round(float(np.linalg.norm(d_w)), 4))
+    print("GAIL-like discriminator accuracy (0.5 is chance, about 0.75 is the best possible):", round(float(d_acc), 4))
     print("Offline CQL-style Q-values at state 0:", np.round(Q[0], 4))
 
 

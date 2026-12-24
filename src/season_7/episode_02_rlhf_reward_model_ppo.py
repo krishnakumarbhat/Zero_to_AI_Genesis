@@ -22,20 +22,31 @@ def train_reward_model(features_w, features_l, epochs=500, lr=0.1):
     return w
 
 
-def ppo_like_update(policy_logits, rewards, actions, beta=0.1, lr=0.3):
-    pi_old = softmax(policy_logits)
-    adv = rewards - rewards.mean()
+def ppo_update(logits, logits_ref, actions, rewards, beta=0.1, lr=0.05, clip=0.2, epochs=4):
+    """PPO with a clipped ratio. Each reward pays a fee for moving away from the reference policy."""
+    pi_old = softmax(logits)
+    drift = np.log(pi_old[actions]) - np.log(softmax(logits_ref)[actions])
+    adv = rewards - beta * drift
+    adv = adv - adv.mean()
 
-    grad = np.zeros_like(policy_logits)
-    for a, a_adv in zip(actions, adv):
-        onehot = np.zeros_like(policy_logits)
-        onehot[a] = 1.0
-        grad += a_adv * (onehot - pi_old)
-    grad /= len(actions)
+    onehot = np.eye(len(logits))[actions]
+    for _ in range(epochs):
+        pi = softmax(logits)
+        ratio = pi[actions] / pi_old[actions]
+        clipped = ((ratio > 1 + clip) & (adv > 0)) | ((ratio < 1 - clip) & (adv < 0))
+        weight = np.where(clipped, 0.0, adv * ratio)
+        logits = logits + lr * (weight[:, None] * (onehot - pi)).mean(axis=0)
+    return logits
 
-    kl_grad = pi_old - softmax(policy_logits)
-    policy_logits = policy_logits + lr * (grad - beta * kl_grad)
-    return policy_logits, pi_old, softmax(policy_logits)
+
+def train_policy(logits_ref, response_rewards, beta, rounds=300, samples=512, seed=42):
+    """Sample responses, score them, update. The exact optimum is pi_ref * exp(reward / beta)."""
+    rng = np.random.default_rng(seed)
+    logits = logits_ref.copy()
+    for _ in range(rounds):
+        actions = rng.choice(len(logits), size=samples, p=softmax(logits))
+        logits = ppo_update(logits, logits_ref, actions, response_rewards[actions], beta)
+    return logits
 
 
 def main():
@@ -45,18 +56,19 @@ def main():
     features_l = rng.normal(loc=-0.2, scale=1.0, size=(120, 6))
     rm_w = train_reward_model(features_w, features_l)
 
-    action_features = rng.normal(size=(80, 6))
-    rm_scores = action_features @ rm_w
-    actions = rng.integers(0, 3, size=80)
+    # three possible responses: bad, middle and good, scored by the reward model
+    response_features = np.array([-0.2, 0.15, 0.5])[:, None] * np.ones((3, 6))
+    rewards = response_features @ rm_w
+    logits_ref = np.array([0.2, 0.0, -0.1])
 
-    logits = np.array([0.2, 0.0, -0.1])
-    logits_new, pi_old, pi_new = ppo_like_update(logits, rm_scores, actions, beta=0.2)
-
-    print("\nSeason 7 / Ep 02 - RLHF (RM + PPO-like)")
-    print("Reward model pairwise objective optimized (Bradley-Terry)")
-    print("Policy old:", np.round(pi_old, 4))
-    print("Policy new:", np.round(pi_new, 4))
-    print("Logits delta:", np.round(logits_new - logits, 4))
+    print("\nSeason 7 / Ep 02 - RLHF (reward model + PPO)")
+    print("Reward model accuracy on pairs:", round(float(np.mean((features_w - features_l) @ rm_w > 0)), 4))
+    print("Reward of each response:", np.round(rewards, 4))
+    print("Reference policy:", np.round(softmax(logits_ref), 4))
+    for beta in (0.5, 2.0, 10.0):
+        learned = softmax(train_policy(logits_ref, rewards, beta))
+        exact = softmax(logits_ref + rewards / beta)
+        print(f"beta={beta}: learned {np.round(learned, 3)}, exact {np.round(exact, 3)}")
 
 
 if __name__ == "__main__":

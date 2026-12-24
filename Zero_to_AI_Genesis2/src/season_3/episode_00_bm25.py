@@ -27,7 +27,7 @@ def main():
     scores = bm25.get_scores(query.lower().split())
     top = sorted(zip(docs, scores), key=lambda x: x[1], reverse=True)[:5]
 
-    print("\nSeason 0 / Ep 00 - BM25")
+    print("\nSeason 3 / Ep 00 - BM25")
     print(f"Query: {query}\n")
     for (doc_id, text), score in top:
         print(f"score={score:.2f} | doc={doc_id} | {text[:120]}...")

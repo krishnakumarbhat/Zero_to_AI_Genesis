@@ -68,7 +68,7 @@ def main():
     labels, centers = kmeans(X, k=4)
     score = silhouette_score_numpy(X, labels)
 
-    print("\nSeason 2 / Ep 03 - KMeans Clustering")
+    print("\nSeason 0 / Ep 03 - KMeans Clustering")
     print("Centers:\n", np.round(centers, 3))
     print(f"Silhouette score: {score:.4f}")
 

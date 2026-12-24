@@ -53,7 +53,7 @@ def main():
             correct += (preds == y).sum().item()
             total += y.numel()
 
-    print("\nSeason 3 / Ep 01 - CNN on Fashion-MNIST")
+    print("\nSeason 1 / Ep 01 - CNN on Fashion-MNIST")
     print(f"Accuracy: {correct / total:.4f}")
 
 

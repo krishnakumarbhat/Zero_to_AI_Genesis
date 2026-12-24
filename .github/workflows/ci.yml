@@ -2,32 +2,30 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
-        python-version: ["3.10", "3.11"]
+        python-version: ["3.10", "3.12"]
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Install dependencies
+      - run: pip install numpy pytest flake8
+      - run: flake8 src/ --select=E9,F63,F7,F82 --show-source
+      - run: python -m pytest -q tests
+      - name: Run every NumPy episode
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt || true
-
-      - name: Lint with flake8
-        run: |
-          pip install flake8
-          flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
-          flake8 src/ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+          for f in src/season_0/ep*.py src/season_2/ep*.py src/season_5/episode_0[012]*.py src/season_6/ep*.py src/season_7/ep*.py; do
+            echo "== $f"
+            timeout 120 python "$f"
+          done

@@ -12,57 +12,56 @@ def dequantize_int4(q: np.ndarray, w_min: float, scale: float):
     return q.astype(np.float32) * scale + w_min
 
 
-def train_lora(X, Y, rank=2, epochs=400, lr=0.05, seed=42, use_quantized_base=False):
+def train_adapter(X, Y, W0, method="lora", rank=2, epochs=1500, lr=0.1, seed=42):
+    """Fit Y = X @ W starting from the frozen weights W0. Before training every method equals its base."""
     rng = np.random.default_rng(seed)
-    d_in, d_out = X.shape[1], Y.shape[1]
+    if method == "qlora":
+        W0 = dequantize_int4(*quantize_int4(W0))
+    if method == "pissa":  # adapter = largest singular directions, base = the rest
+        U, S, Vt = np.linalg.svd(W0, full_matrices=False)
+        B = U[:, :rank] * np.sqrt(S[:rank])
+        A = np.sqrt(S[:rank])[:, None] * Vt[:rank]
+        W0 = W0 - B @ A
+    else:  # B = 0, so B @ A changes nothing at first
+        B = np.zeros((W0.shape[0], rank))
+        A = rng.normal(0, 0.3, size=(rank, W0.shape[1]))
+    magnitude = np.linalg.norm(W0, axis=0)
 
-    W0 = rng.normal(0, 0.5, size=(d_in, d_out))
-    if use_quantized_base:
-        q, w_min, scale = quantize_int4(W0)
-        W0 = dequantize_int4(q, w_min, scale)
-
-    U, S, Vt = np.linalg.svd(W0, full_matrices=False)
-    B = U[:, :rank] * np.sqrt(S[:rank])[None, :]
-    A = np.sqrt(S[:rank])[:, None] * Vt[:rank, :]
-
-    mag = np.linalg.norm(W0, axis=0, keepdims=True) + 1e-12
-    dir_base = W0 / mag
+    def weights():
+        W = W0 + B @ A
+        return magnitude * W / np.linalg.norm(W, axis=0) if method == "dora" else W
 
     for _ in range(epochs):
-        delta = B @ A
-        W = mag * dir_base + delta
-        pred = X @ W
-        err = pred - Y
+        grad = X.T @ (X @ weights() - Y) / len(X)
+        if method == "dora":  # the adapter turns the columns, the magnitude scales them
+            V = W0 + B @ A
+            length = np.linalg.norm(V, axis=0)
+            direction = V / length
+            along = np.sum(grad * direction, axis=0)
+            grad = magnitude / length * (grad - direction * along)
+            magnitude = magnitude - lr * along
+        B, A = B - lr * grad @ A.T, A - lr * B.T @ grad
 
-        grad_W = (X.T @ err) / len(X)
-        grad_B = grad_W @ A.T
-        grad_A = B.T @ grad_W
-        grad_mag = np.sum(grad_W * dir_base, axis=0, keepdims=True)
-
-        B -= lr * grad_B
-        A -= lr * grad_A
-        mag -= lr * grad_mag
-
-    final = mag * dir_base + B @ A
-    mse = np.mean((X @ final - Y) ** 2)
-    return mse
+    return weights(), np.mean((X @ weights() - Y) ** 2)
 
 
 def main():
     rng = np.random.default_rng(0)
     X = rng.normal(size=(300, 8))
-    W_true = rng.normal(size=(8, 6))
-    Y = X @ W_true + 0.05 * rng.normal(size=(300, 6))
-
-    mse_lora = train_lora(X, Y, rank=2, use_quantized_base=False)
-    mse_qlora = train_lora(X, Y, rank=2, use_quantized_base=True)
+    W0 = rng.normal(0, 0.5, size=(8, 6))
+    change = rng.normal(size=(8, 2)) @ rng.normal(size=(2, 6))
+    Y = X @ (W0 + change) + 0.05 * rng.normal(size=(300, 6))
 
     print("\nSeason 7 / Ep 01 - PEFT (LoRA family, toy)")
-    print("LoRA: W = W0 + B@A, with rank r << d")
-    print("QLoRA (toy): frozen base quantized to 4-bit + train LoRA adapters")
-    print("DoRA/PiSSA-inspired init included (magnitude-direction + SVD init)")
-    print("Final MSE (LoRA):", round(float(mse_lora), 6))
-    print("Final MSE (QLoRA-style):", round(float(mse_qlora), 6))
+    print("The new task needs a change of rank 2. The noise alone gives an MSE of 0.0025.")
+    print("MSE of the base weights:", round(float(np.mean((X @ W0 - Y) ** 2)), 4))
+    for method in ("lora", "qlora", "dora"):
+        print(f"{method}: MSE {train_adapter(X, Y, W0, method)[1]:.4f}")
+    print("PiSSA keeps the r main directions of the base in the adapter. This change adds 2 more,")
+    print("so they do not all fit into rank r:")
+    for rank in (2, 4):
+        print(f"pissa, rank {rank}: MSE {train_adapter(X, Y, W0, 'pissa', rank)[1]:.4f}")
+    print("LoRA with rank 1 (too small):", round(float(train_adapter(X, Y, W0, rank=1)[1]), 4))
 
 
 if __name__ == "__main__":

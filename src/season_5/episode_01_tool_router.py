@@ -16,7 +16,7 @@ def route_query(user_query: str) -> str:
 
 
 def main():
-    print("\nSeason 1 / Ep 01 - Level 1 Tool Router")
+    print("\nSeason 5 / Ep 01 - Level 1 Tool Router")
     print(route_query("What is the weather today?"))
     print(route_query("Calculate shipping for weight 12"))
 

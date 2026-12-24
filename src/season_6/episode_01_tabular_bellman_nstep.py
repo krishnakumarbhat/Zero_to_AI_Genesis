@@ -12,8 +12,7 @@ def value_iteration(env: GridWorld, gamma: float = 0.95, tol: float = 1e-6):
                 continue
             q_vals = []
             for a in range(env.n_actions):
-                row, col = env.idx_to_state(s)
-                env.state = (row, col)
+                env.state, env.steps = env.idx_to_state(s), 0
                 s2, r, done = env.step(a)
                 q_vals.append(r if done else r + gamma * old[s2])
             v[s] = np.max(q_vals)

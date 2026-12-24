@@ -18,7 +18,7 @@ def react_agent(question: str) -> str:
 
 
 def main():
-    print("\nSeason 1 / Ep 02 - Level 2 ReAct")
+    print("\nSeason 5 / Ep 02 - Level 2 ReAct")
     print(react_agent("Do I need a jacket in Austin today?"))
 
 

@@ -33,18 +33,19 @@ def majority_class(y: np.ndarray):
 
 
 class SimpleDecisionTree:
-    def __init__(self, max_depth: int = 4, min_samples_split: int = 10, feature_subsample: int | None = None):
+    def __init__(self, max_depth: int = 4, min_samples_split: int = 10, feature_subsample: int | None = None,
+                 seed: int = 0):
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
         self.feature_subsample = feature_subsample
+        self.rng = np.random.default_rng(seed)
         self.tree = None
 
     def _best_split(self, X: np.ndarray, y: np.ndarray):
         n_samples, n_features = X.shape
         feature_ids = np.arange(n_features)
         if self.feature_subsample is not None and self.feature_subsample < n_features:
-            rng = np.random.default_rng()
-            feature_ids = rng.choice(feature_ids, size=self.feature_subsample, replace=False)
+            feature_ids = self.rng.choice(feature_ids, size=self.feature_subsample, replace=False)
 
         best = {"gain": -1.0, "feature": None, "threshold": None}
         parent_impurity = gini(y)
@@ -111,13 +112,14 @@ class SimpleRandomForest:
         feature_subsample = max(1, int(np.sqrt(n_features)))
 
         self.trees = []
-        for _ in range(self.n_trees):
+        for i in range(self.n_trees):
             idx = rng.integers(0, n_samples, size=n_samples)
             Xb, yb = X[idx], y[idx]
             tree = SimpleDecisionTree(
                 max_depth=self.max_depth,
                 min_samples_split=self.min_samples_split,
                 feature_subsample=feature_subsample,
+                seed=i,
             )
             tree.fit(Xb, yb)
             self.trees.append(tree)
@@ -143,7 +145,7 @@ def main():
     forest.fit(X_train, y_train)
     forest_acc = accuracy(y_test, forest.predict(X_test))
 
-    print("\nSeason 2 / Ep 02 - Decision Trees & Random Forest")
+    print("\nSeason 0 / Ep 02 - Decision Trees & Random Forest")
     print(f"Decision Tree Accuracy: {tree_acc:.4f}")
     print(f"Random Forest Accuracy: {forest_acc:.4f}")
 

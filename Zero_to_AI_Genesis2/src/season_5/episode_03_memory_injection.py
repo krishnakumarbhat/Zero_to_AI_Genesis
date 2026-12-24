@@ -75,7 +75,7 @@ def main():
     long_mem = fetch_long_term_memory(query)
     obs = sql_observation()
 
-    print("\nSeason 1 / Ep 03 - Level 3 Memory Injection")
+    print("\nSeason 5 / Ep 03 - Level 3 Memory Injection")
     print("Short-term memory:")
     for item in short_mem:
         print("-", item)

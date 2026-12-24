@@ -52,7 +52,7 @@ def main():
     with torch.no_grad():
         test_loss = loss_fn(model(X_test), y_test).item()
 
-    print("\nSeason 3 / Ep 02 - LSTM on Synthetic Sine Wave")
+    print("\nSeason 1 / Ep 02 - LSTM on Synthetic Sine Wave")
     print(f"Test MSE: {test_loss:.6f}")
 
 

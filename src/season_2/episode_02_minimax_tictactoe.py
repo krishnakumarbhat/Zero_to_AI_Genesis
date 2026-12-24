@@ -63,7 +63,7 @@ def best_move(board):
 
 def main():
     board = ["X", "O", "X", " ", "O", " ", " ", " ", " "]
-    print("\nSeason 4 / Ep 02 - Minimax Tic-Tac-Toe")
+    print("\nSeason 2 / Ep 02 - Minimax Tic-Tac-Toe")
     print("Best move for X:", best_move(board))
 
 

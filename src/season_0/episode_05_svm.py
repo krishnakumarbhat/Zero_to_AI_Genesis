@@ -46,7 +46,7 @@ def main():
     preds = predict(X_test, w, b)
     acc = accuracy(y_test, preds)
 
-    print("\nSeason 2 / Ep 05 - Linear SVM (NumPy)")
+    print("\nSeason 0 / Ep 05 - Linear SVM (NumPy)")
     print("Weights:", np.round(w, 4), "bias:", round(b, 4))
     print(f"Accuracy: {acc:.4f}")
 

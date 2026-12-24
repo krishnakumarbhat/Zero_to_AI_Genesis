@@ -47,7 +47,7 @@ def main():
         reverse=True,
     )[:5]
 
-    print("\nSeason 0 / Ep 02 - Cross-Encoder Re-ranking")
+    print("\nSeason 3 / Ep 02 - Cross-Encoder Re-ranking")
     print(f"Query: {query}\n")
     for ((doc, _dense_score), cross_score) in final_rank:
         doc_id, text = doc

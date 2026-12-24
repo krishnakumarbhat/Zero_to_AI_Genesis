@@ -51,7 +51,7 @@ def astar(start, goal):
 
 
 def main():
-    print("\nSeason 4 / Ep 01 - A* Pathfinding")
+    print("\nSeason 2 / Ep 01 - A* Pathfinding")
     print("Path:", astar(START, GOAL))
 
 

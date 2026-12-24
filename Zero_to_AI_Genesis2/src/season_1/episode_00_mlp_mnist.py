@@ -50,7 +50,7 @@ def main():
             preds = model(x).argmax(dim=1)
             correct += (preds == y).sum().item()
             total += y.numel()
-    print("\nSeason 3 / Ep 00 - MLP on MNIST")
+    print("\nSeason 1 / Ep 00 - MLP on MNIST")
     print(f"Accuracy: {correct / total:.4f}")
 
 

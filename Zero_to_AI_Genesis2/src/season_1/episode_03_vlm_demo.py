@@ -30,7 +30,7 @@ def main():
         "Is there a circle-like shape in the image?",
     ]
 
-    print("\nSeason 3 / Ep 03 - Vision Language Model (BLIP VQA)")
+    print("\nSeason 1 / Ep 03 - Vision Language Model (BLIP VQA)")
     for img_path in sorted(IMG_DIR.glob("*.png")):
         image = Image.open(img_path).convert("RGB")
         print(f"\nImage: {img_path.name}")

@@ -50,7 +50,7 @@ def main():
     base_rank = sorted(zip(docs, baseline_scores), key=lambda x: x[1], reverse=True)[:3]
     hyde_rank = sorted(zip(docs, hyde_scores), key=lambda x: x[1], reverse=True)[:3]
 
-    print("\nSeason 0 / Ep 04 - HyDE")
+    print("\nSeason 3 / Ep 04 - HyDE")
     print(f"Query: {query}\n")
     print("Baseline top-3:")
     for (doc_id, title, _), score in base_rank:

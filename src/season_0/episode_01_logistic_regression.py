@@ -49,7 +49,7 @@ def main():
     preds = predict(X_test, w)
     acc = accuracy(y_test, preds)
 
-    print("\nSeason 2 / Ep 01 - Logistic Regression")
+    print("\nSeason 0 / Ep 01 - Logistic Regression")
     print("Learned weights [bias, w1, w2]:", np.round(w, 4))
     print(f"Accuracy: {acc:.4f}")
 
